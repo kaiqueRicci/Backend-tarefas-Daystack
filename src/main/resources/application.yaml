@@ -1,0 +1,19 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: api-todolist-tarefas
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/daystack_tarefas}
+    username: ${SPRING_DATASOURCE_USERNAME:daystack}
+    password: ${SPRING_DATASOURCE_PASSWORD:daystack_dev}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
