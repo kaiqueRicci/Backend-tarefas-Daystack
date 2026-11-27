@@ -1,0 +1,47 @@
+name: Pipeline
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: daystack_tarefas_test
+          POSTGRES_USER: daystack_test
+          POSTGRES_PASSWORD: daystack_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U daystack_test -d daystack_tarefas_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Build and run tests
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/daystack_tarefas_test
+          SPRING_DATASOURCE_USERNAME: daystack_test
+          SPRING_DATASOURCE_PASSWORD: daystack_test
+          SECRET: ci-test-secret-with-at-least-32-bytes
