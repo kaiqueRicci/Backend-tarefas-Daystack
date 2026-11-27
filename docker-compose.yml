@@ -1,0 +1,84 @@
+name: daystack-tarefas
+
+x-postgres-healthcheck: &postgres-healthcheck
+  test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+  interval: 5s
+  timeout: 5s
+  retries: 10
+  start_period: 10s
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB no arquivo .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER no arquivo .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck: *postgres-healthcheck
+
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?Defina PGADMIN_DEFAULT_EMAIL no arquivo .env}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Defina PGADMIN_DEFAULT_PASSWORD no arquivo .env}
+    ports:
+      - "8083:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SERVER_PORT: ${SERVER_PORT:-8084}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SECRET: ${SECRET:?Defina SECRET no arquivo .env}
+    ports:
+      - "${SERVER_PORT:-8084}:${SERVER_PORT:-8084}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres-test:
+    image: postgres:17
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: daystack_tarefas_test
+      POSTGRES_USER: daystack_test
+      POSTGRES_PASSWORD: daystack_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck: *postgres-healthcheck
+
+  tests:
+    image: eclipse-temurin:25-jdk
+    profiles: ["test"]
+    working_dir: /app
+    command: ["sh", "./mvnw", "verify"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/daystack_tarefas_test
+      SPRING_DATASOURCE_USERNAME: daystack_test
+      SPRING_DATASOURCE_PASSWORD: daystack_test
+      SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+      SECRET: test-only-secret-with-at-least-32-bytes
+    volumes:
+      - .:/app
+      - tests_target:/app/target
+      - maven_cache:/root/.m2
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  tests_target:
+  maven_cache:
