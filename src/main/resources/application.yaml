@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8084}
+  port: 8084
 
 spring:
   application:
@@ -7,20 +7,16 @@ spring:
 
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/daystack_tarefas}
-    username: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
+    username: ${SPRING_DATASOURCE_USERNAME:daystack}
+    password: ${SPRING_DATASOURCE_PASSWORD:daystack_dev}
 
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: false
+    show-sql: true
     properties:
       hibernate:
         format_sql: true
 
 jwt:
   secret: ${SECRET}
-
-app:
-  cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
