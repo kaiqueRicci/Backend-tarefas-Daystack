@@ -10,7 +10,7 @@ public class CorsConfiguration implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOrigins("https://kaiquericci.github.io/Frontend-Daystack")
+                .allowedOrigins("https://kaiquericci.github.io")
                 .allowedMethods("*")
                 .allowedHeaders("*");
     }
