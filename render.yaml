@@ -1,0 +1,48 @@
+
+services:
+  - type: web
+    name: api-todolist-tarefas
+    runtime: image
+    plan: free
+
+    image:
+      url: docker.io/kaiquericci/daystack-tarefa:latest
+
+    healthCheckPath: /v3/api-docs
+
+    envVars:
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: login-daystack
+          property: host
+
+      - key: DATABASE_PORT
+        fromDatabase:
+          name: login-daystack
+          property: port
+
+      - key: DATABASE_NAME
+        fromDatabase:
+          name: login-daystack
+          property: database
+
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: login-daystack
+          property: user
+
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: login-daystack
+          property: password
+
+      - key: SECRET
+        generateValue: true
+
+
+databases:
+  - name: login-daystack
+    databaseName: login_daystack
+    user: login_daystack_user
+    plan: free
+    region: ohio

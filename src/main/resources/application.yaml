@@ -1,14 +1,12 @@
-server:
-  port: 8084
-
 spring:
   application:
     name: api-todolist-tarefas
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/daystack_tarefas}
-    username: ${SPRING_DATASOURCE_USERNAME:daystack}
-    password: ${SPRING_DATASOURCE_PASSWORD:daystack_dev}
+    url: jdbc:postgresql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
@@ -17,6 +15,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+server:
+  port: ${PORT:10000}
 
 jwt:
   secret: ${SECRET}
