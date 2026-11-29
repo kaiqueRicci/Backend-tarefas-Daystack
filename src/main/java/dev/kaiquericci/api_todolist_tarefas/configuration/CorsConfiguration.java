@@ -1,3 +1,4 @@
+
 package dev.kaiquericci.api_todolist_tarefas.configuration;
 
 import org.springframework.context.annotation.Configuration;
@@ -9,9 +10,21 @@ public class CorsConfiguration implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")
-                .allowedOrigins("https://kaiquericci.github.io")
-                .allowedMethods("*")
-                .allowedHeaders("*");
+
+        registry
+                .addMapping("/**")
+                .allowedOrigins(
+                        "https://kaiquericci.github.io"
+                )
+                .allowedMethods(
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "DELETE",
+                        "OPTIONS"
+                )
+                .allowedHeaders("*")
+                .allowCredentials(true)
+                .maxAge(3600);
     }
 }
